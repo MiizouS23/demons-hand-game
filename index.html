@@ -1,0 +1,2423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a120d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="يد العفريت" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <title>يد العفريت — النسخة المطوّرة</title>
+  <style>
+    :root {
+      --bg-obsidian: #0f0b09;
+      --bg-table-center: #2b1d14;
+      --bg-table-edge: #140d09;
+      --surface-panel: rgba(24, 17, 13, 0.94);
+      --surface-panel-soft: rgba(36, 25, 19, 0.88);
+      --border-gold: rgba(201, 158, 86, 0.38);
+      --border-gold-bright: rgba(232, 193, 117, 0.84);
+      --gold: #d9a959;
+      --gold-light: #f3d493;
+      --gold-dim: #8f6c34;
+      --crimson: #b3262c;
+      --crimson-bright: #e3484f;
+      --emerald: #2f8a57;
+      --emerald-light: #6fd398;
+      --parchment: #f4ead2;
+      --parchment-shade: #e2d1ae;
+      --parchment-ink: #241911;
+      --text-main: #f5ebd8;
+      --text-muted: #b8a388;
+      --suit-sun: #c67d12;
+      --suit-moon: #2f5578;
+      --suit-stone: #57493e;
+      --suit-fire: #a62424;
+      --shadow-heavy: 0 18px 40px rgba(0, 0, 0, 0.65);
+      --shadow-card: 0 10px 22px rgba(0, 0, 0, 0.55);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Segoe UI", "Tahoma", "Noto Naskh Arabic", "Amiri", "Arial", sans-serif;
+      --font-display: "Amiri", "Traditional Arabic", "Times New Roman", "Segoe UI", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 85% 65% at 50% 38%, var(--bg-table-center) 0%, #1c130e 58%, var(--bg-table-edge) 100%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .table-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      padding: 12px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .table-frame.shake {
+      animation: tableShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes tableShake {
+      10%, 90% { transform: translate3d(-3px, 0, 0); }
+      20%, 80% { transform: translate3d(5px, 2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, -2px, 0); }
+      40%, 60% { transform: translate3d(6px, 1px, 0); }
+    }
+
+    /* Top HUD */
+    .hud-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-crest {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      line-height: 1.1;
+      color: var(--gold-light);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(14, 10, 8, 0.75);
+      border: 1px solid rgba(201, 158, 86, 0.25);
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .stat-chip.hp { color: #f69d9f; border-color: rgba(227, 72, 79, 0.35); }
+    .stat-chip.gold { color: var(--gold-light); border-color: rgba(217, 169, 89, 0.42); }
+    .stat-chip.stage { color: #d8cdb9; }
+    .stat-chip.shield { color: #8ad8ff; border-color: rgba(98, 190, 240, 0.45); }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-gold);
+      background: rgba(42, 30, 22, 0.92);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--border-gold-bright);
+      background: rgba(62, 43, 30, 0.95);
+      transform: translateY(-1px);
+    }
+
+    /* Arena Grid */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+
+    @media (min-width: 860px) {
+      .arena-grid {
+        grid-template-columns: 1.48fr 1fr;
+        align-items: stretch;
+      }
+    }
+
+    /* Enemy Altar */
+    .enemy-altar {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      background:
+        radial-gradient(circle at 22% 30%, rgba(145, 32, 38, 0.25), transparent 60%),
+        var(--surface-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-heavy);
+      overflow: hidden;
+    }
+
+    .enemy-altar.elite {
+      border-color: rgba(242, 184, 75, 0.68);
+      background:
+        radial-gradient(circle at 22% 30%, rgba(196, 128, 30, 0.22), transparent 60%),
+        var(--surface-panel);
+    }
+
+    .enemy-altar.hit {
+      animation: enemyHit 0.34s ease;
+    }
+
+    @keyframes enemyHit {
+      0% { filter: brightness(1); transform: scale(1); }
+      30% { filter: brightness(1.65) sepia(0.35) hue-rotate(-25deg); transform: translateX(-6px) scale(0.985); }
+      65% { transform: translateX(5px); }
+      100% { filter: brightness(1); transform: scale(1); }
+    }
+
+    .enemy-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .enemy-portrait {
+      width: 78px;
+      height: 98px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 2px solid var(--gold-dim);
+      background: linear-gradient(160deg, #2b1915 0%, #110908 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.8), 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .enemy-portrait svg {
+      width: 58px;
+      height: 58px;
+    }
+
+    .enemy-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .enemy-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .enemy-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.42rem;
+      color: var(--gold-light);
+    }
+
+    .enemy-role {
+      font-size: 0.75rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(179, 38, 44, 0.24);
+      border: 1px solid rgba(227, 72, 79, 0.38);
+      color: #f4b7b9;
+      font-weight: 600;
+    }
+
+    .enemy-role.elite-tag {
+      background: rgba(217, 152, 42, 0.22);
+      border-color: rgba(242, 194, 96, 0.55);
+      color: #ffe09e;
+    }
+
+    .enemy-modifier {
+      margin-top: 5px;
+      font-size: 0.83rem;
+      color: #e6d5bc;
+      line-height: 1.45;
+    }
+
+    .hp-block { margin-top: 9px; }
+
+    .hp-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .hp-label-row strong {
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hp-track {
+      position: relative;
+      height: 15px;
+      border-radius: 999px;
+      background: #120b09;
+      border: 1px solid rgba(201, 158, 86, 0.35);
+      overflow: hidden;
+    }
+
+    .hp-trail {
+      position: absolute;
+      inset: 0 0 0 auto;
+      background: #e5b867;
+      transition: width 0.55s ease 0.12s;
+    }
+
+    .hp-fill {
+      position: absolute;
+      inset: 0 0 0 auto;
+      background: linear-gradient(90deg, #e0464b 0%, #9f1e24 100%);
+      transition: width 0.22s ease;
+      box-shadow: 0 0 12px rgba(224, 70, 75, 0.45);
+    }
+
+    .enemy-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(201, 158, 86, 0.18);
+    }
+
+    .coin-widget {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .attack-coin {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #f7dfa3 0%, #c89138 55%, #6e4b15 100%);
+      border: 2px solid #f5d896;
+      color: #241605;
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 4px rgba(255, 255, 255, 0.5);
+    }
+
+    .attack-coin.danger {
+      background: radial-gradient(circle at 32% 28%, #ff9999 0%, #c7282f 58%, #5e0d11 100%);
+      border-color: #ffbebf;
+      color: #fff5f5;
+      animation: pulseDanger 1.15s ease-in-out infinite;
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.09); }
+    }
+
+    .coin-text {
+      font-size: 0.78rem;
+      line-height: 1.3;
+      color: var(--text-muted);
+    }
+
+    .coin-text strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 0.86rem;
+    }
+
+    .enemy-dmg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      background: rgba(179, 38, 44, 0.18);
+      border: 1px solid rgba(227, 72, 79, 0.36);
+      font-size: 0.82rem;
+      color: #f7c3c5;
+      font-weight: 600;
+    }
+
+    /* Sigils Panel */
+    .sigils-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 13px 14px;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-heavy);
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--gold-light);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(201, 158, 86, 0.18);
+      padding-bottom: 5px;
+    }
+
+    .panel-title-row span:last-child {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+    }
+
+    .sigil-slots {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      flex: 1;
+    }
+
+    .sigil-slot {
+      min-height: 72px;
+      padding: 7px 5px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(201, 158, 86, 0.28);
+      background: rgba(14, 10, 8, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .sigil-slot.filled {
+      border-style: solid;
+      border-color: rgba(217, 169, 89, 0.56);
+      background: linear-gradient(160deg, rgba(55, 38, 25, 0.88), rgba(24, 16, 12, 0.94));
+      color: var(--text-main);
+    }
+
+    .sigil-slot .s-icon { font-size: 1.2rem; line-height: 1; }
+    .sigil-slot .s-name { font-weight: 700; color: var(--gold-light); font-size: 0.73rem; }
+    .sigil-slot .s-desc { font-size: 0.66rem; color: #cfbea5; line-height: 1.22; }
+
+    /* Active Skills Bar */
+    .skills-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    @media (max-width: 600px) {
+      .skills-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .skill-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(201, 158, 86, 0.3);
+      background: rgba(26, 19, 14, 0.9);
+      color: var(--text-main);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: right;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .skill-btn.ready {
+      border-color: rgba(243, 200, 106, 0.82);
+      background: linear-gradient(135deg, rgba(64, 41, 24, 0.94), rgba(32, 20, 14, 0.96));
+      box-shadow: 0 0 14px rgba(217, 169, 89, 0.22);
+    }
+
+    .skill-btn.ready:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #ffe29f;
+      box-shadow: 0 8px 20px rgba(217, 169, 89, 0.32);
+    }
+
+    .skill-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .skill-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .skill-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .skill-name {
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--gold-light);
+    }
+
+    .skill-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .skill-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(15, 10, 8, 0.7);
+      color: var(--text-muted);
+      border: 1px solid rgba(201, 158, 86, 0.22);
+    }
+
+    .skill-btn.ready .skill-badge {
+      background: rgba(47, 138, 87, 0.32);
+      border-color: rgba(111, 211, 152, 0.55);
+      color: #a4f0c2;
+    }
+
+    /* Live Hand Evaluation Bar */
+    .eval-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      background: var(--surface-panel-soft);
+      border: 1px solid rgba(201, 158, 86, 0.34);
+      border-radius: var(--radius-md);
+      min-height: 58px;
+    }
+
+    .eval-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .eval-hand-name {
+      font-family: var(--font-display);
+      font-size: 1.26rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .eval-hand-name.legendary {
+      color: #ffcf6f;
+      text-shadow: 0 0 14px rgba(255, 190, 80, 0.55);
+    }
+
+    .eval-breakdown {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .eval-breakdown strong { color: var(--text-main); }
+
+    .eval-damage {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(179, 38, 44, 0.38), rgba(94, 17, 20, 0.55));
+      border: 1px solid rgba(227, 72, 79, 0.55);
+      color: #fff3f3;
+      font-weight: 800;
+      font-size: 0.96rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-toast {
+      text-align: center;
+      font-size: 0.86rem;
+      color: var(--gold-light);
+      min-height: 20px;
+    }
+
+    /* Card Hand Stage */
+    .hand-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px 10px 15px;
+      background: rgba(18, 12, 9, 0.5);
+      border: 1px solid rgba(201, 158, 86, 0.22);
+      border-radius: var(--radius-lg);
+      min-height: 205px;
+    }
+
+    .cards-row {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 9px;
+      padding: 8px 4px 4px;
+      min-height: 152px;
+    }
+
+    @media (max-width: 640px) {
+      .cards-row { gap: 6px; }
+    }
+
+    .card {
+      position: relative;
+      width: 96px;
+      height: 138px;
+      border-radius: 11px;
+      background: linear-gradient(155deg, var(--parchment) 0%, var(--parchment-shade) 100%);
+      color: var(--parchment-ink);
+      border: 2px solid #8c6d42;
+      box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255, 250, 238, 0.75);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7px;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        width: 76px;
+        height: 112px;
+        padding: 5px;
+      }
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgba(140, 109, 66, 0.28);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-9px);
+      border-color: var(--gold);
+      box-shadow: 0 16px 28px rgba(0, 0, 0, 0.65);
+      z-index: 5;
+    }
+
+    .card.selected {
+      transform: translateY(-18px);
+      border-color: #f3c86a;
+      box-shadow: 0 0 0 2px rgba(243, 200, 106, 0.55), 0 22px 34px rgba(0, 0, 0, 0.75);
+      z-index: 10;
+    }
+
+    .card.scoring {
+      background: linear-gradient(155deg, #fff6de 0%, #f0d7a2 100%);
+    }
+
+    .card.weakened { opacity: 0.72; }
+
+    .card.weakened::after {
+      content: "نصف";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      background: rgba(94, 17, 20, 0.9);
+      color: #ffd7d7;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .card.suit-sun { color: var(--suit-sun); }
+    .card.suit-moon { color: var(--suit-moon); }
+    .card.suit-stone { color: var(--suit-stone); }
+    .card.suit-fire { color: var(--suit-fire); }
+
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 24px;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .card-rank {
+      font-size: 1.12rem;
+      font-family: var(--font-display);
+    }
+
+    .card-corner-bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .card-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+
+    .card-center svg { width: 38px; height: 38px; }
+
+    @media (max-width: 640px) {
+      .card-center svg { width: 26px; height: 26px; }
+      .card-rank { font-size: 0.94rem; }
+    }
+
+    .card-suit-label { font-size: 0.64rem; font-weight: 700; opacity: 0.85; }
+
+    .card-val-badge {
+      position: absolute;
+      top: 5px;
+      left: 6px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #5c4630;
+      background: rgba(255, 252, 244, 0.78);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .card.enter-anim {
+      animation: cardDeal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardDeal {
+      from { opacity: 0; transform: translateY(22px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .deck-and-sort {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .main-btns {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .btn-primary, .btn-secondary, .btn-gold {
+      border-radius: var(--radius-sm);
+      padding: 10px 20px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #cf3940 0%, #8f1a20 100%);
+      color: #fff5e6;
+      border: 1px solid #f0898d;
+      box-shadow: 0 6px 18px rgba(179, 38, 44, 0.45);
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-2px); }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #4b3826 0%, #2b1f15 100%);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-gold-bright); transform: translateY(-2px); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #e5b860 0%, #ab7a27 100%);
+      color: #211505;
+      border: 1px solid #fbe3ad;
+      box-shadow: 0 6px 18px rgba(201, 146, 54, 0.35);
+      font-weight: 800;
+    }
+
+    .btn-gold:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Floating Damage Number */
+    .floating-num {
+      position: fixed;
+      z-index: 60;
+      font-family: var(--font-display);
+      font-size: 2.15rem;
+      font-weight: 800;
+      pointer-events: none;
+      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+      animation: floatUp 1.05s ease-out forwards;
+    }
+
+    .floating-num.player-dmg { color: #ff6b70; }
+    .floating-num.enemy-dmg { color: #ffd166; }
+    .floating-num.heal { color: #80e29a; }
+    .floating-num.skill-dmg { color: #ffa657; }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -12px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -68px) scale(0.95); }
+    }
+
+    /* Bulletproof Mobile WebView Overlays (No vh/flex collapse) */
+    .overlay {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 50;
+      background: rgba(8, 5, 4, 0.9);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      padding: 16px 12px 44px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .overlay.open {
+      display: block;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      margin: 20px auto 40px;
+      overflow: visible;
+      padding: 22px 18px;
+      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(168, 120, 48, 0.16), transparent 55%),
+        #1a120d;
+      border: 1px solid var(--border-gold-bright);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    @media (min-width: 720px) {
+      .modal-card { margin-top: 38px; padding: 26px 24px; }
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      color: var(--gold-light);
+    }
+
+    .modal-subtitle {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Journey Map */
+    .map-tiers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .map-tier {
+      padding: 10px 10px 12px;
+      border-radius: var(--radius-md);
+      background: rgba(14, 10, 8, 0.55);
+      border: 1px solid rgba(201, 158, 86, 0.2);
+    }
+
+    .map-tier-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .map-nodes {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .map-node {
+      flex: 1 1 155px;
+      max-width: 210px;
+      padding: 11px 10px;
+      border-radius: var(--radius-md);
+      background: rgba(34, 24, 18, 0.85);
+      border: 1px solid rgba(201, 158, 86, 0.28);
+      color: var(--text-muted);
+      font-family: inherit;
+      cursor: not-allowed;
+      text-align: center;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .map-node .node-icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+    .map-node .node-title { font-weight: 700; font-size: 0.88rem; color: var(--text-main); display: block; }
+    .map-node .node-sub { font-size: 0.72rem; color: var(--text-muted); display: block; margin-top: 2px; }
+
+    .map-node.available {
+      cursor: pointer;
+      border: 2px solid var(--gold-light);
+      background: linear-gradient(160deg, rgba(72, 48, 28, 0.96), rgba(32, 20, 14, 0.96));
+      box-shadow: 0 0 18px rgba(217, 169, 89, 0.35);
+      animation: nodeGlow 1.8s ease-in-out infinite;
+    }
+
+    @keyframes nodeGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(217, 169, 89, 0.28); }
+      50% { box-shadow: 0 0 22px rgba(243, 212, 147, 0.58); }
+    }
+
+    .map-node.available:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+
+    .map-node.visited {
+      border-color: rgba(111, 211, 152, 0.48);
+      background: rgba(23, 42, 31, 0.6);
+      opacity: 0.85;
+    }
+
+    .map-node.current-active {
+      border-color: #f0898d;
+      background: rgba(74, 22, 25, 0.7);
+    }
+
+    .map-node.boss-node .node-title { color: #ffcf7a; }
+    .map-node.elite-node .node-title { color: #ffd992; }
+
+    .map-connector {
+      text-align: center;
+      color: rgba(217, 169, 89, 0.55);
+      font-size: 0.95rem;
+      line-height: 1;
+    }
+
+    /* Shop & Camp Grids */
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 11px;
+      margin: 14px 0 18px;
+      text-align: right;
+    }
+
+    .shop-item {
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: rgba(34, 24, 18, 0.94);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shop-item h3 {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .shop-item p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #d7c5ad;
+      line-height: 1.45;
+    }
+
+    .rules-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.82rem;
+      margin: 12px 0 18px;
+    }
+
+    .rules-table th, .rules-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(201, 158, 86, 0.18);
+    }
+
+    .rules-table th { color: var(--gold-light); font-weight: 700; }
+    .rules-table tr.top-hand td { color: #ffd37a; font-weight: 700; }
+
+    .suits-legend {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 480px) {
+      .suits-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .suit-pill {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      background: rgba(244, 234, 210, 0.95);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .suit-pill svg { width: 18px; height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="table-frame" id="tableFrame">
+    <!-- Top HUD -->
+    <header class="hud-bar">
+      <div class="brand-group">
+        <svg class="brand-crest" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3L35 12V28L20 37L5 28V12L20 3Z" fill="#2a1612" stroke="#d9a959" stroke-width="2"/>
+          <path d="M20 9L24 17L32 18L26 24L28 31L20 27L12 31L14 24L8 18L16 17L20 9Z" fill="#c9353c" stroke="#f3d493" stroke-width="1"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">يد العفريت</h1>
+          <div class="brand-sub">الإصدار المطوّر • خريطة ووحوش ومهارات</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-chip hp" id="hudHp">❤️ 100/100</div>
+        <div class="stat-chip shield" id="hudShield" style="display:none;">🛡️ درع فعّال</div>
+        <div class="stat-chip gold" id="hudGold">🪙 0</div>
+        <div class="stat-chip stage" id="hudStage">🗺️ الطابق: 1/5</div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="icon-btn" id="btnMap" type="button">🗺️ الخريطة</button>
+        <button class="icon-btn" id="btnRules" type="button">📜 الدليل</button>
+        <button class="icon-btn" id="btnSound" type="button">🔊 الصوت</button>
+        <button class="icon-btn" id="btnRestart" type="button">↻ إعادة</button>
+      </div>
+    </header>
+
+    <!-- Arena -->
+    <section class="arena-grid">
+      <article class="enemy-altar" id="enemyAltar">
+        <div class="enemy-header">
+          <div class="enemy-portrait" id="enemyPortrait" aria-hidden="true"></div>
+          <div class="enemy-meta">
+            <div class="enemy-name-row">
+              <h2 class="enemy-name" id="enemyName">حارس الرماد</h2>
+              <span class="enemy-role" id="enemyRole">معركة عادية</span>
+            </div>
+            <div class="enemy-modifier" id="enemyModifier">لا توجد لعنة خاصة</div>
+            <div class="hp-block">
+              <div class="hp-label-row">
+                <span>صحة الخصم</span>
+                <strong id="enemyHpText">220 / 220</strong>
+              </div>
+              <div class="hp-track">
+                <div class="hp-trail" id="enemyHpTrail" style="width: 100%;"></div>
+                <div class="hp-fill" id="enemyHpFill" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enemy-footer">
+          <div class="coin-widget">
+            <div class="attack-coin" id="enemyCoin">3</div>
+            <div class="coin-text">
+              <strong>عملة الهجوم</strong>
+              <span>الخصم يضرب عند وصول العداد إلى 0</span>
+            </div>
+          </div>
+          <div class="enemy-dmg-badge" id="enemyDmgBadge">⚔️ ضربة الخصم: 18 ضرر</div>
+        </div>
+      </article>
+
+      <aside class="sigils-panel">
+        <div class="panel-title-row">
+          <span>✨ الأختام المفعّلة</span>
+          <span id="sigilCount">0 / 6</span>
+        </div>
+        <div class="sigil-slots" id="sigilSlots"></div>
+      </aside>
+    </section>
+
+    <!-- Active Combat Skills -->
+    <section class="skills-bar" id="skillsBar">
+      <button class="skill-btn" id="skillFlame" type="button">
+        <div class="skill-left">
+          <span class="skill-icon">🔥</span>
+          <div>
+            <div class="skill-name">ضربة اللهب</div>
+            <div class="skill-desc">45 ضرر مباشر بدون إنقاص العملة</div>
+          </div>
+        </div>
+        <span class="skill-badge" id="skillFlameBadge">0/2</span>
+      </button>
+
+      <button class="skill-btn ready" id="skillRedraw" type="button">
+        <div class="skill-left">
+          <span class="skill-icon">✨</span>
+          <div>
+            <div class="skill-name">إعادة السحب</div>
+            <div class="skill-desc">بدّل كامل اليد مجاناً (مرة/معركة)</div>
+          </div>
+        </div>
+        <span class="skill-badge" id="skillRedrawBadge">جاهزة</span>
+      </button>
+
+      <button class="skill-btn ready" id="skillWard" type="button">
+        <div class="skill-left">
+          <span class="skill-icon">🛡️</span>
+          <div>
+            <div class="skill-name">حاجز الدم</div>
+            <div class="skill-desc">نصف ضرر ضربة العدو القادمة</div>
+          </div>
+        </div>
+        <span class="skill-badge" id="skillWardBadge">جاهزة</span>
+      </button>
+    </section>
+
+    <!-- Live Hand Evaluation -->
+    <section class="eval-bar">
+      <div class="eval-info">
+        <div class="eval-hand-name" id="evalHandName">اختر من 1 إلى 5 أوراق</div>
+        <div class="eval-breakdown" id="evalBreakdown">اضغط على البطاقات لبناء أقوى تشكيلة هجومية.</div>
+      </div>
+      <div class="eval-damage" id="evalDamage">💥 الضرر: 0</div>
+    </section>
+
+    <div class="status-toast" id="statusToast"></div>
+
+    <!-- Player Hand Stage -->
+    <section class="hand-stage">
+      <div class="cards-row" id="cardsRow"></div>
+
+      <div class="controls-bar">
+        <div class="deck-and-sort">
+          <span id="deckCounter">🃏 الرزمة: 44</span>
+          <span id="discardCounter">• التبديلات: 3</span>
+          <button class="icon-btn" id="btnSortRank" type="button">بالقيمة</button>
+          <button class="icon-btn" id="btnSortSuit" type="button">بالفصيلة</button>
+          <button class="icon-btn" id="btnClearSel" type="button">إلغاء التحديد</button>
+        </div>
+
+        <div class="main-btns">
+          <button class="btn-secondary" id="btnDiscard" type="button" disabled>🔄 تبديل (0)</button>
+          <button class="btn-primary" id="btnAttack" type="button" disabled>⚔️ هجوم</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Title Overlay -->
+  <div class="overlay open" id="titleOverlay">
+    <div class="modal-card">
+      <h2 class="modal-title">يد العفريت</h2>
+      <p class="modal-subtitle">
+        النسخة المطوّرة: اختر طريقك عبر <strong>خريطة من 5 طوابق</strong>، واجه <strong>10 وحوش وزعماء</strong>،
+        فعّل <strong>3 مهارات قتالية</strong>، واجمع أقوى <strong>16 ختماً</strong> حتى تهزم <strong>سيد العفريت</strong>!
+      </p>
+      <div class="suits-legend" id="titleSuitsLegend"></div>
+      <button class="btn-gold" id="btnStartGame" type="button" style="font-size: 1.06rem; padding: 13px 34px;">
+        🗺️ ابدأ الرحلة
+      </button>
+    </div>
+  </div>
+
+  <!-- Map Overlay -->
+  <div class="overlay" id="mapOverlay">
+    <div class="modal-card">
+      <h2 class="modal-title">خريطة الرحلة</h2>
+      <p class="modal-subtitle" id="mapSubtitle">اختر خطوتك القادمة نحو عرش سيد العفريت.</p>
+      <div class="map-tiers" id="mapTiers"></div>
+      <button class="btn-secondary" id="btnCloseMap" type="button" style="display:none;">العودة للمعركة</button>
+    </div>
+  </div>
+
+  <!-- Shop Overlay -->
+  <div class="overlay" id="shopOverlay">
+    <div class="modal-card">
+      <h2 class="modal-title">مذبح الأختام</h2>
+      <p class="modal-subtitle" id="shopSubtitle">اختر أختاماً لتقوية مجموعتك أو جرعة شفاء قبل متابعة الرحلة.</p>
+      <div class="stat-chip gold" id="shopGoldChip" style="margin-bottom: 10px;">🪙 الذهب المتاح: 0</div>
+      <div class="shop-grid" id="shopGrid"></div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <button class="btn-secondary" id="btnRerollShop" type="button">🎲 تغيير العروض — 3 ذهب</button>
+        <button class="btn-secondary" id="btnBuyHeal" type="button">🧪 جرعة شفاء (+35) — 6 ذهب</button>
+        <button class="btn-gold" id="btnNextFromShop" type="button">افتح الخريطة ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rest Camp Overlay -->
+  <div class="overlay" id="campOverlay">
+    <div class="modal-card">
+      <h2 class="modal-title">مقدس الراحة</h2>
+      <p class="modal-subtitle">استرح عند نار الموقد الخافتة واختر بركة واحدة قبل مواصلة الطريق:</p>
+      <div class="shop-grid">
+        <div class="shop-item">
+          <div>
+            <h3>❤️ شفاء الجراح</h3>
+            <p>استعد 45 نقطة من صحتك الحالية.</p>
+          </div>
+          <button class="btn-gold" id="btnCampHeal" type="button">اختيار</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <h3>🛡️ تقوية الجسد</h3>
+            <p>زد الحد الأقصى لصحتك بمقدار +18 واشفِ +18 فوراً.</p>
+          </div>
+          <button class="btn-gold" id="btnCampMaxHp" type="button">اختيار</button>
+        </div>
+        <div class="shop-item">
+          <div>
+            <h3>🪙 كيس المسافر</h3>
+            <p>اعثر على +10 قطع ذهبية للمتجر القادم.</p>
+          </div>
+          <button class="btn-gold" id="btnCampGold" type="button">اختيار</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Overlay -->
+  <div class="overlay" id="rulesOverlay">
+    <div class="modal-card">
+      <h2 class="modal-title">دليل التشكيلات والمهارات</h2>
+      <p class="modal-subtitle">
+        الضرر الإجمالي = <strong>ضرر التشكيلة الأساسي</strong> + <strong>مجموع قيم الأوراق الفاعلة</strong> (2–10، J=11، Q=12، K=13، A=14) × مضاعفات الأختام واللعنات.
+      </p>
+      <table class="rules-table">
+        <thead>
+          <tr><th>التشكيلة</th><th>الوصف</th><th>الأساس</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>فردية (Solo)</td><td>ورقة واحدة أو أعلى ورقة</td><td>10</td></tr>
+          <tr><td>ثنائية (Dyad)</td><td>ورقتان بنفس القيمة</td><td>20</td></tr>
+          <tr><td>ثنائيتان (Dyad Set)</td><td>زوجان مختلفان</td><td>40</td></tr>
+          <tr><td>ثلاثية (Triad)</td><td>3 أوراق بنفس القيمة</td><td>80</td></tr>
+          <tr><td>مسيرة (March)</td><td>5 أوراق متتالية القيمة</td><td>115</td></tr>
+          <tr><td>حشد (Horde)</td><td>5 أوراق من نفس الفصيلة</td><td>135</td></tr>
+          <tr><td>رباعية (Tetrad)</td><td>4 أوراق بنفس القيمة</td><td>155</td></tr>
+          <tr><td>جيش عظيم (Grand Warhost)</td><td>ثلاثية + ثنائية</td><td>210</td></tr>
+          <tr><td>حشد متتابع (Marching Horde)</td><td>5 متتالية من نفس الفصيلة</td><td>460</td></tr>
+          <tr class="top-hand"><td>يد العفريت (Demon's Hand)</td><td>10، J، Q، K، A من نفس الفصيلة</td><td>1200</td></tr>
+        </tbody>
+      </table>
+      <button class="btn-gold" id="btnCloseRules" type="button">حسناً، فهمت</button>
+    </div>
+  </div>
+
+  <!-- End Game Overlay -->
+  <div class="overlay" id="endOverlay">
+    <div class="modal-card">
+      <h2 class="modal-title" id="endTitle">النصر!</h2>
+      <p class="modal-subtitle" id="endMessage"></p>
+      <button class="btn-gold" id="btnPlayAgain" type="button">↻ رحلة جديدة</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // ===== SVG Suit Icons =====
+      const SUITS = {
+        sun: {
+          key: 'sun', name: 'الشمس', color: '#c67d12',
+          svg: `<svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <circle cx="18" cy="18" r="7.5"/>
+            <path d="M18 2l2.6 6.5h-5.2L18 2zm0 32l-2.6-6.5h5.2L18 34zM2 18l6.5-2.6v5.2L2 18zm32 0l-6.5 2.6v-5.2L34 18zM6.7 6.7l6.4 2.7-3.7 3.7-2.7-6.4zm22.6 22.6l-6.4-2.7 3.7-3.7 2.7 6.4zm0-22.6l-2.7 6.4-3.7-3.7 6.4-2.7zM6.7 29.3l2.7-6.4 3.7 3.7-6.4 2.7z"/>
+          </svg>`
+        },
+        moon: {
+          key: 'moon', name: 'القمر', color: '#2f5578',
+          svg: `<svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <path d="M23.5 5.2A13.5 13.5 0 1 0 31.3 25.4 10.6 10.6 0 1 1 23.5 5.2z"/>
+            <circle cx="24.5" cy="12" r="2"/>
+          </svg>`
+        },
+        stone: {
+          key: 'stone', name: 'الحجر', color: '#57493e',
+          svg: `<svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <path d="M18 3l12 8-4 19-8 4-8-4-4-19L18 3zm0 5.5l-6.5 4.4 2.5 11.4L18 26.5l4-2.2 2.5-11.4L18 8.5z"/>
+          </svg>`
+        },
+        fire: {
+          key: 'fire', name: 'النار', color: '#a62424',
+          svg: `<svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+            <path d="M18.5 2.5C21.2 9 28 12.2 28 20.5 28 27.6 23.2 33 17.8 33 12 33 7.5 28.1 7.5 21.8c0-4.2 2.2-8.2 5.4-10.8-.2 2.7.7 4.9 2.3 6.2.1-4.8 1.5-9.8 3.3-14.7zm-.6 18.2c-2.2 2-3.4 4.1-3.4 6.2 0 2 1.4 3.5 3.3 3.5 2 0 3.5-1.5 3.5-3.6 0-2.1-1.3-4.1-3.4-6.1z"/>
+          </svg>`
+        }
+      };
+
+      const RANKS = [
+        { rank: 2, label: '2', value: 2 }, { rank: 3, label: '3', value: 3 },
+        { rank: 4, label: '4', value: 4 }, { rank: 5, label: '5', value: 5 },
+        { rank: 6, label: '6', value: 6 }, { rank: 7, label: '7', value: 7 },
+        { rank: 8, label: '8', value: 8 }, { rank: 9, label: '9', value: 9 },
+        { rank: 10, label: '10', value: 10 }, { rank: 11, label: 'J', value: 11 },
+        { rank: 12, label: 'Q', value: 12 }, { rank: 13, label: 'K', value: 13 },
+        { rank: 14, label: 'A', value: 14 }
+      ];
+
+      // ===== 10 Monsters & Bosses =====
+      const MONSTERS = {
+        ash: {
+          id: 'ash', name: 'حارس الرماد', role: 'معركة عادية', tier: 'normal',
+          hp: 210, atk: 16, coinMax: 3, goldReward: 10,
+          modText: 'لا توجد لعنة خاصة — بداية مثالية لتجربة التشكيلات.',
+          weakSuit: null, discardPenalty: 0, weakSmallHands: false, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 6L52 16V34C52 46 42 54 32 58C22 54 12 46 12 34V16L32 6Z" fill="#3b2620" stroke="#c99e56" stroke-width="2.5"/>
+            <path d="M22 26H42L38 40H26L22 26Z" fill="#170f0c"/>
+            <circle cx="27" cy="31" r="2.6" fill="#e87a46"/><circle cx="37" cy="31" r="2.6" fill="#e87a46"/>
+          </svg>`
+        },
+        crow: {
+          id: 'crow', name: 'غراب القبور', role: 'معركة عادية', tier: 'normal',
+          hp: 240, atk: 18, coinMax: 3, goldReward: 11,
+          modText: 'لعنة الحطام: أوراق فصيلة (الحجر) تُساهم بنصف قيمتها.',
+          weakSuit: 'stone', discardPenalty: 0, weakSmallHands: false, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <path d="M10 34C14 18 26 10 38 14C46 16 50 24 54 30L42 32C40 42 32 52 20 54C24 44 22 36 10 34Z" fill="#232024" stroke="#b5a48b" stroke-width="2"/>
+            <circle cx="37" cy="24" r="3" fill="#ffd166"/>
+            <path d="M46 23L56 26L46 29Z" fill="#9c8a72"/>
+          </svg>`
+        },
+        eclipse: {
+          id: 'eclipse', name: 'ساحر الكسوف', role: 'معركة عادية', tier: 'normal',
+          hp: 320, atk: 20, coinMax: 3, goldReward: 12,
+          modText: 'لعنة الكسوف: أوراق فصيلة (القمر) تُساهم بنصف قيمتها.',
+          weakSuit: 'moon', discardPenalty: 0, weakSmallHands: false, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="32" r="22" fill="#1d2432" stroke="#9ab4d1" stroke-width="2.5"/>
+            <path d="M36 14A16 16 0 1 0 46 44 12 12 0 1 1 36 14Z" fill="#d9e4f1"/>
+            <circle cx="32" cy="32" r="6" fill="#0f0b09" stroke="#e8c175" stroke-width="1.5"/>
+          </svg>`
+        },
+        thief: {
+          id: 'thief', name: 'سارق الظلال', role: 'خصم نخبة', tier: 'elite',
+          hp: 390, atk: 22, coinMax: 2, goldReward: 17,
+          modText: 'نخبة: يضرب كل هجمتين، ويسرق 2 ذهب في كل ضربة لك!',
+          weakSuit: null, discardPenalty: 0, weakSmallHands: false, venomEscalation: 0, stealGold: 2,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 6L52 24L44 54H20L12 24L32 6Z" fill="#1c161a" stroke="#e3b65d" stroke-width="2"/>
+            <path d="M18 30Q32 22 46 30L42 40Q32 34 22 40Z" fill="#0b080a"/>
+            <path d="M24 31L29 33L24 35Z" fill="#ffcf6b"/><path d="M40 31L35 33L40 35Z" fill="#ffcf6b"/>
+          </svg>`
+        },
+        juggernaut: {
+          id: 'juggernaut', name: 'فارس الصخر', role: 'خصم نخبة', tier: 'elite',
+          hp: 460, atk: 25, coinMax: 2, goldReward: 18,
+          modText: 'لعنة الثقل: تبديلاتك أقل بـ 1، ويهاجم أسرع (عملة: 2).',
+          weakSuit: null, discardPenalty: 1, weakSmallHands: false, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <polygon points="32,6 54,18 48,48 32,58 16,48 10,18" fill="#3a332d" stroke="#d9b477" stroke-width="2.5"/>
+            <path d="M20 26L32 22L44 26L40 34H24L20 26Z" fill="#171310"/>
+            <path d="M25 29H39" stroke="#f0b65e" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        },
+        inferno: {
+          id: 'inferno', name: 'كاهنة الجحيم', role: 'معركة متقدمة', tier: 'normal',
+          hp: 510, atk: 24, coinMax: 3, goldReward: 15,
+          modText: 'لعنة السعير: التشكيلات الصغيرة (فردية / ثنائية) تُسبب ضرراً أقل بـ 30%.',
+          weakSuit: null, discardPenalty: 0, weakSmallHands: true, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 4C37 16 50 22 50 37C50 49 42 58 32 58C22 58 14 49 14 37C14 27 21 20 26 14C25 20 27 23 30 25C30 18 31 11 32 4Z" fill="#9c2228" stroke="#f5b876" stroke-width="2"/>
+            <circle cx="26" cy="36" r="2.8" fill="#fff0b8"/><circle cx="38" cy="36" r="2.8" fill="#fff0b8"/>
+          </svg>`
+        },
+        venom: {
+          id: 'venom', name: 'نسّاج السموم', role: 'خصم نخبة', tier: 'elite',
+          hp: 560, atk: 20, coinMax: 2, goldReward: 20,
+          modText: 'لعنة السم: تزداد قوة ضربته +5 بعد كل ضربة يوجّهها لك!',
+          weakSuit: null, discardPenalty: 0, weakSmallHands: false, venomEscalation: 5, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <ellipse cx="32" cy="34" rx="16" ry="20" fill="#1e3124" stroke="#78c98f" stroke-width="2.2"/>
+            <path d="M16 24L8 16M48 24L56 16M14 36L6 38M50 36L58 38" stroke="#78c98f" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="26" cy="28" r="3" fill="#a8f5be"/><circle cx="38" cy="28" r="3" fill="#a8f5be"/>
+          </svg>`
+        },
+        frost: {
+          id: 'frost', name: 'أمير الجليد', role: 'حارس العرش', tier: 'elite',
+          hp: 690, atk: 27, coinMax: 3, goldReward: 22,
+          modText: 'لعنة الصقيع: أوراق فصيلة (الشمس) بنصف قيمتها فقط.',
+          weakSuit: 'sun', discardPenalty: 0, weakSmallHands: false, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 4L38 20L54 14L44 28L58 32L44 36L54 50L38 44L32 60L26 44L10 50L20 36L6 32L20 28L10 14L26 20L32 4Z" fill="#274761" stroke="#a6dbff" stroke-width="2"/>
+            <circle cx="32" cy="32" r="6" fill="#d9f0ff"/>
+          </svg>`
+        },
+        bonequeen: {
+          id: 'bonequeen', name: 'ملكة العظام', role: 'حارس العرش', tier: 'elite',
+          hp: 740, atk: 29, coinMax: 2, goldReward: 23,
+          modText: 'لعنة الفناء: التشكيلات الصغيرة (-30%) والتبديلات أقل بـ 1.',
+          weakSuit: null, discardPenalty: 1, weakSmallHands: true, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <path d="M16 14L24 22L32 10L40 22L48 14L46 30H18L16 14Z" fill="#d9c6a3" stroke="#8c6d42" stroke-width="1.8"/>
+            <path d="M20 30H44V40C44 48 38 54 32 56C26 54 20 48 20 40V30Z" fill="#ede0c7" stroke="#5e4b38" stroke-width="2"/>
+            <circle cx="27" cy="38" r="3" fill="#1a120d"/><circle cx="37" cy="38" r="3" fill="#1a120d"/>
+          </svg>`
+        },
+        demon: {
+          id: 'demon', name: 'سيد العفريت', role: 'الزعيم الأخير', tier: 'boss',
+          hp: 1080, atk: 34, coinMax: 2, goldReward: 40,
+          modText: 'العهد الأخير: أوراق (النار) بنصف قيمتها، ويضرب كل هجمتين بقوة!',
+          weakSuit: 'fire', discardPenalty: 0, weakSmallHands: false, venomEscalation: 0, stealGold: 0,
+          svg: `<svg viewBox="0 0 64 64" fill="none">
+            <path d="M12 10L24 22H40L52 10L48 34L32 58L16 34L12 10Z" fill="#4f1014" stroke="#f3c86a" stroke-width="2.5"/>
+            <path d="M22 30L28 34L22 36Z" fill="#ffd97d"/><path d="M42 30L36 34L42 36Z" fill="#ffd97d"/>
+            <path d="M26 44L32 48L38 44" stroke="#f3c86a" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+        }
+      };
+
+      // ===== 16 Sigils =====
+      const SIGILS_POOL = [
+        { id: 'refusal', name: 'الرفض', icon: '🔄', cost: 7, desc: '+1 تبديل في كل معركة' },
+        { id: 'refusal_plus', name: 'الرفض الأعظم', icon: '♻️', cost: 12, desc: '+2 تبديل في كل معركة' },
+        { id: 'collector', name: 'الجامع', icon: '🃏', cost: 9, desc: '+1 لحجم اليد (9 أوراق)' },
+        { id: 'cohesion', name: 'التآلف', icon: '🌗', cost: 11, desc: 'القمر والحجر كفصيلة واحدة' },
+        { id: 'unity', name: 'الوحدة', icon: '🔥', cost: 11, desc: 'الشمس والنار كفصيلة واحدة' },
+        { id: 'spy', name: 'الجاسوس', icon: '👁️', cost: 8, desc: 'كل 3 تبديلات تضمن ورقة قائد' },
+        { id: 'dismissal', name: 'الطرد الحارق', icon: '⚡', cost: 9, desc: '+8% ضرر لكل تبديل مستخدم' },
+        { id: 'fortification', name: 'الدرع المقدّس', icon: '🛡️', cost: 8, desc: 'نصف ضرر أول ضربة لكل عدو' },
+        { id: 'meditation', name: 'التأمل', icon: '🌿', cost: 10, desc: 'شفاء 35% من ضرر ضربة العدو' },
+        { id: 'executioner', name: 'السطو الكبير', icon: '👑', cost: 12, desc: '+35% ضرر للتشكيلات من 5 أوراق' },
+        { id: 'golden_hoard', name: 'الميراث الذهبي', icon: '💰', cost: 8, desc: '+5 ذهب إضافي بعد كل معركة' },
+        { id: 'crimson_crown', name: 'التاج القرمزي', icon: '💎', cost: 10, desc: 'أوراق القادة (J-A) تضيف +6 ضرر' },
+        { id: 'storm_pulse', name: 'نبض البرق', icon: '🌩️', cost: 9, desc: '+40 ضرر ثابت على كل هجوم' },
+        { id: 'iron_skin', name: 'الجلد الحجري', icon: '🪨', cost: 9, desc: '+25 صحة قصوى وشفاء فوري' },
+        { id: 'third_eye', name: 'العين الثالثة', icon: '🔮', cost: 11, desc: 'كل ثالث هجمة ×1.5 ضرر' },
+        { id: 'twin_bond', name: 'تلاحم التوأم', icon: '🔗', cost: 9, desc: '+35% ضرر للثنائية والثلاثية' }
+      ];
+
+      // ===== Build Branching Map =====
+      function createJourneyMap() {
+        return [
+          {
+            label: 'الطابق الأول — البوابة المظلمة',
+            nodes: [
+              { id: 't1_a', type: 'battle', monsterId: 'ash', title: 'حارس الرماد', sub: 'معركة عادية' },
+              { id: 't1_b', type: 'battle', monsterId: 'crow', title: 'غراب القبور', sub: 'معركة عادية' }
+            ]
+          },
+          {
+            label: 'الطابق الثاني — الممرّات المتشعبة',
+            nodes: [
+              { id: 't2_a', type: 'battle', monsterId: 'eclipse', title: 'ساحر الكسوف', sub: 'معركة عادية' },
+              { id: 't2_b', type: 'camp', title: 'مقدس الراحة', sub: 'شفاء أو تقوية أو ذهب' },
+              { id: 't2_c', type: 'elite', monsterId: 'thief', title: 'سارق الظلال', sub: 'نخبة • ذهب كبير' }
+            ]
+          },
+          {
+            label: 'الطابق الثالث — دهاليز السعير',
+            nodes: [
+              { id: 't3_a', type: 'elite', monsterId: 'juggernaut', title: 'فارس الصخر', sub: 'نخبة • تحدي صلب' },
+              { id: 't3_b', type: 'shop', title: 'مذبح الأختام', sub: 'شراء أختام وجرعات' },
+              { id: 't3_c', type: 'battle', monsterId: 'inferno', title: 'كاهنة الجحيم', sub: 'معركة متقدمة' }
+            ]
+          },
+          {
+            label: 'الطابق الرابع — حرس العرش',
+            nodes: [
+              { id: 't4_a', type: 'elite', monsterId: 'frost', title: 'أمير الجليد', sub: 'حارس العرش' },
+              { id: 't4_b', type: 'elite', monsterId: 'venom', title: 'نسّاج السموم', sub: 'نخبة • سم تصاعدي' },
+              { id: 't4_c', type: 'elite', monsterId: 'bonequeen', title: 'ملكة العظام', sub: 'حارس العرش' }
+            ]
+          },
+          {
+            label: 'الطابق الخامس — العرش الأخير',
+            nodes: [
+              { id: 't5_boss', type: 'boss', monsterId: 'demon', title: 'سيد العفريت', sub: 'الزعيم الأخير' }
+            ]
+          }
+        ];
+      }
+
+      // ===== Web Audio SFX =====
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', vol = 0.08, slideTo = null) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      }
+
+      const sfx = {
+        select() { playTone(520, 0.06, 'triangle', 0.06, 660); },
+        deselect() { playTone(360, 0.05, 'triangle', 0.05, 290); },
+        discard() { playTone(260, 0.11, 'sawtooth', 0.04, 150); setTimeout(() => playTone(380, 0.09, 'triangle', 0.05, 480), 60); },
+        skill() { playTone(440, 0.12, 'triangle', 0.08, 760); setTimeout(() => playTone(660, 0.16, 'sine', 0.07), 70); },
+        attack(power) {
+          if (power >= 400) {
+            playTone(190, 0.35, 'sawtooth', 0.08, 70);
+            setTimeout(() => playTone(523, 0.25, 'triangle', 0.07), 50);
+            setTimeout(() => playTone(659, 0.3, 'triangle', 0.07), 120);
+            setTimeout(() => playTone(784, 0.38, 'triangle', 0.08), 200);
+          } else {
+            playTone(220, 0.18, 'sawtooth', 0.07, 85);
+            setTimeout(() => playTone(330, 0.14, 'triangle', 0.05), 40);
+          }
+        },
+        enemyHit() { playTone(115, 0.32, 'sawtooth', 0.11, 48); },
+        coin() { playTone(880, 0.1, 'sine', 0.07); setTimeout(() => playTone(1175, 0.18, 'sine', 0.07), 70); },
+        win() { [392, 494, 587, 784].forEach((f, i) => setTimeout(() => playTone(f, 0.26, 'triangle', 0.07), i * 95)); },
+        lose() { [260, 220, 175, 130].forEach((f, i) => setTimeout(() => playTone(f, 0.28, 'sawtooth', 0.06), i * 120)); }
+      };
+
+      // ===== Game State =====
+      const state = {
+        playerHp: 100,
+        playerMaxHp: 100,
+        gold: 0,
+        map: [],
+        currentTier: 0, // next tier to choose from (0..4)
+        activeNodeId: null,
+        visitedNodeIds: new Set(),
+        inBattle: false,
+        currentEnemy: MONSTERS.ash,
+        enemyHp: 210,
+        enemyAtkCurrent: 16,
+        enemyCoin: 3,
+        deck: [],
+        hand: [],
+        selectedIds: new Set(),
+        discardsLeft: 3,
+        discardsUsedThisFight: 0,
+        attacksCountFight: 0,
+        spyCounter: 0,
+        fortUsedThisFight: false,
+        // Active skills
+        flameCharge: 0,
+        redrawUsed: false,
+        wardUsed: false,
+        wardActive: false,
+        sigils: [],
+        shopOffers: [],
+        busy: false,
+        sortMode: null,
+        nextCardUid: 1
+      };
+
+      function hasSigil(id) { return state.sigils.some(s => s.id === id); }
+      function getHandSize() { return 8 + (hasSigil('collector') ? 1 : 0); }
+      function getMaxDiscards(enemy) {
+        let d = 3;
+        if (hasSigil('refusal')) d += 1;
+        if (hasSigil('refusal_plus')) d += 2;
+        return Math.max(1, d - (enemy ? enemy.discardPenalty : 0));
+      }
+      function getEffectiveSuit(suit) {
+        if (hasSigil('cohesion') && (suit === 'moon' || suit === 'stone')) return 'moon_stone';
+        if (hasSigil('unity') && (suit === 'sun' || suit === 'fire')) return 'sun_fire';
+        return suit;
+      }
+
+      // ===== DOM Refs =====
+      const el = {
+        tableFrame: document.getElementById('tableFrame'),
+        hudHp: document.getElementById('hudHp'),
+        hudShield: document.getElementById('hudShield'),
+        hudGold: document.getElementById('hudGold'),
+        hudStage: document.getElementById('hudStage'),
+        enemyAltar: document.getElementById('enemyAltar'),
+        enemyPortrait: document.getElementById('enemyPortrait'),
+        enemyName: document.getElementById('enemyName'),
+        enemyRole: document.getElementById('enemyRole'),
+        enemyModifier: document.getElementById('enemyModifier'),
+        enemyHpText: document.getElementById('enemyHpText'),
+        enemyHpFill: document.getElementById('enemyHpFill'),
+        enemyHpTrail: document.getElementById('enemyHpTrail'),
+        enemyCoin: document.getElementById('enemyCoin'),
+        enemyDmgBadge: document.getElementById('enemyDmgBadge'),
+        sigilCount: document.getElementById('sigilCount'),
+        sigilSlots: document.getElementById('sigilSlots'),
+        skillFlame: document.getElementById('skillFlame'),
+        skillFlameBadge: document.getElementById('skillFlameBadge'),
+        skillRedraw: document.getElementById('skillRedraw'),
+        skillRedrawBadge: document.getElementById('skillRedrawBadge'),
+        skillWard: document.getElementById('skillWard'),
+        skillWardBadge: document.getElementById('skillWardBadge'),
+        evalHandName: document.getElementById('evalHandName'),
+        evalBreakdown: document.getElementById('evalBreakdown'),
+        evalDamage: document.getElementById('evalDamage'),
+        statusToast: document.getElementById('statusToast'),
+        cardsRow: document.getElementById('cardsRow'),
+        deckCounter: document.getElementById('deckCounter'),
+        discardCounter: document.getElementById('discardCounter'),
+        btnDiscard: document.getElementById('btnDiscard'),
+        btnAttack: document.getElementById('btnAttack'),
+        btnSortRank: document.getElementById('btnSortRank'),
+        btnSortSuit: document.getElementById('btnSortSuit'),
+        btnClearSel: document.getElementById('btnClearSel'),
+        btnMap: document.getElementById('btnMap'),
+        btnRules: document.getElementById('btnRules'),
+        btnSound: document.getElementById('btnSound'),
+        btnRestart: document.getElementById('btnRestart'),
+        titleOverlay: document.getElementById('titleOverlay'),
+        titleSuitsLegend: document.getElementById('titleSuitsLegend'),
+        btnStartGame: document.getElementById('btnStartGame'),
+        mapOverlay: document.getElementById('mapOverlay'),
+        mapSubtitle: document.getElementById('mapSubtitle'),
+        mapTiers: document.getElementById('mapTiers'),
+        btnCloseMap: document.getElementById('btnCloseMap'),
+        shopOverlay: document.getElementById('shopOverlay'),
+        shopSubtitle: document.getElementById('shopSubtitle'),
+        shopGoldChip: document.getElementById('shopGoldChip'),
+        shopGrid: document.getElementById('shopGrid'),
+        btnRerollShop: document.getElementById('btnRerollShop'),
+        btnBuyHeal: document.getElementById('btnBuyHeal'),
+        btnNextFromShop: document.getElementById('btnNextFromShop'),
+        campOverlay: document.getElementById('campOverlay'),
+        btnCampHeal: document.getElementById('btnCampHeal'),
+        btnCampMaxHp: document.getElementById('btnCampMaxHp'),
+        btnCampGold: document.getElementById('btnCampGold'),
+        rulesOverlay: document.getElementById('rulesOverlay'),
+        btnCloseRules: document.getElementById('btnCloseRules'),
+        endOverlay: document.getElementById('endOverlay'),
+        endTitle: document.getElementById('endTitle'),
+        endMessage: document.getElementById('endMessage'),
+        btnPlayAgain: document.getElementById('btnPlayAgain')
+      };
+
+      el.titleSuitsLegend.innerHTML = Object.values(SUITS).map(s => `
+        <div class="suit-pill" style="color:${s.color}">${s.svg}<span>${s.name}</span></div>
+      `).join('');
+
+      // ===== Overlay Helpers =====
+      function openOverlay(overlayEl) {
+        overlayEl.classList.add('open');
+        overlayEl.scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      function closeOverlay(overlayEl) {
+        overlayEl.classList.remove('open');
+      }
+
+      // ===== Deck Logic =====
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function createDeck() {
+        const deck = [];
+        for (const suit of Object.keys(SUITS)) {
+          for (const r of RANKS) {
+            deck.push({ uid: state.nextCardUid++, suit, rank: r.rank, label: r.label, value: r.value });
+          }
+        }
+        return shuffle(deck);
+      }
+
+      function drawOne(preferCommander = false) {
+        if (state.deck.length === 0) {
+          state.deck = createDeck();
+          showToast('تم إعادة خلط رزمة جديدة من 52 ورقة!');
+        }
+        if (preferCommander) {
+          const idx = state.deck.findIndex(c => c.rank >= 11);
+          if (idx !== -1) return state.deck.splice(idx, 1)[0];
+        }
+        return state.deck.pop();
+      }
+
+      function drawUpToHandSize(fromDiscardCount = 0) {
+        const target = getHandSize();
+        while (state.hand.length < target) {
+          let preferCmd = false;
+          if (hasSigil('spy') && fromDiscardCount > 0) {
+            state.spyCounter++;
+            if (state.spyCounter >= 3) {
+              state.spyCounter = 0;
+              preferCmd = true;
+            }
+          }
+          const card = drawOne(preferCmd);
+          card.fresh = true;
+          state.hand.push(card);
+          if (fromDiscardCount > 0) fromDiscardCount--;
+        }
+        if (state.sortMode) applySort(state.sortMode);
+      }
+
+      function applySort(mode) {
+        state.sortMode = mode;
+        const suitOrder = { sun: 0, fire: 1, moon: 2, stone: 3 };
+        if (mode === 'rank') {
+          state.hand.sort((a, b) => b.rank - a.rank || suitOrder[a.suit] - suitOrder[b.suit]);
+        } else {
+          state.hand.sort((a, b) => suitOrder[a.suit] - suitOrder[b.suit] || b.rank - a.rank);
+        }
+      }
+
+      // ===== Hand Evaluation =====
+      function isStraight(ranks) {
+        if (ranks.length !== 5) return false;
+        const sorted = [...ranks].sort((a, b) => a - b);
+        if (new Set(sorted).size !== 5) return false;
+        if (sorted[4] - sorted[0] === 4) return true;
+        return sorted[0] === 2 && sorted[1] === 3 && sorted[2] === 4 && sorted[3] === 5 && sorted[4] === 14;
+      }
+
+      function evaluateHand(cards, enemy) {
+        if (!cards || cards.length === 0) {
+          return { name: 'اختر من 1 إلى 5 أوراق', base: 0, cardSum: 0, total: 0, multNote: '', scoringIds: new Set(), legendary: false };
+        }
+        const ranks = cards.map(c => c.rank);
+        const countByRank = new Map();
+        cards.forEach(c => countByRank.set(c.rank, (countByRank.get(c.rank) || 0) + 1));
+        const groups = [...countByRank.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0]);
+        const isFlush = cards.length === 5 && cards.every(c => getEffectiveSuit(c.suit) === getEffectiveSuit(cards[0].suit));
+        const straight = isStraight(ranks);
+        const sortedRanks = [...ranks].sort((a, b) => a - b);
+        const isRoyal = isFlush && straight && sortedRanks[0] === 10 && sortedRanks[4] === 14;
+
+        let name = 'فردية (Solo)';
+        let base = 10;
+        let scoringCards = [];
+        let legendary = false;
+        let isSmall = false;
+        let isTwin = false;
+        let fiveCard = false;
+
+        if (isRoyal) {
+          name = "يد العفريت! (The Demon's Hand)"; base = 1200; scoringCards = cards; legendary = true; fiveCard = true;
+        } else if (isFlush && straight) {
+          name = 'حشد متتابع (Marching Horde)'; base = 460; scoringCards = cards; legendary = true; fiveCard = true;
+        } else if (groups[0][1] === 4) {
+          name = 'رباعية (Tetrad)'; base = 155; scoringCards = cards.filter(c => c.rank === groups[0][0]);
+        } else if (groups[0][1] === 3 && groups[1] && groups[1][1] === 2) {
+          name = 'جيش عظيم (Grand Warhost)'; base = 210; scoringCards = cards; fiveCard = true;
+        } else if (isFlush) {
+          name = 'حشد (Horde)'; base = 135; scoringCards = cards; fiveCard = true;
+        } else if (straight) {
+          name = 'مسيرة (March)'; base = 115; scoringCards = cards; fiveCard = true;
+        } else if (groups[0][1] === 3) {
+          name = 'ثلاثية (Triad)'; base = 80; scoringCards = cards.filter(c => c.rank === groups[0][0]); isTwin = true;
+        } else if (groups[0][1] === 2 && groups[1] && groups[1][1] === 2) {
+          name = 'ثنائيتان (Dyad Set)'; base = 40; scoringCards = cards.filter(c => c.rank === groups[0][0] || c.rank === groups[1][0]); isTwin = true;
+        } else if (groups[0][1] === 2) {
+          name = 'ثنائية (Dyad)'; base = 20; scoringCards = cards.filter(c => c.rank === groups[0][0]); isSmall = true; isTwin = true;
+        } else {
+          scoringCards = [[...cards].sort((a, b) => b.rank - a.rank)[0]]; isSmall = true;
+        }
+
+        const cmdBonus = hasSigil('crimson_crown') ? 6 : 0;
+        const cardSum = scoringCards.reduce((sum, c) => {
+          const weak = enemy && enemy.weakSuit === c.suit;
+          const val = (weak ? Math.floor(c.value * 0.5) : c.value) + (c.rank >= 11 ? cmdBonus : 0);
+          return sum + val;
+        }, 0);
+
+        let total = base + cardSum;
+        const notes = [];
+
+        if (hasSigil('storm_pulse')) { total += 40; notes.push('+40 برق'); }
+        if (hasSigil('executioner') && fiveCard) { total = Math.round(total * 1.35); notes.push('×1.35 سطو'); }
+        if (hasSigil('twin_bond') && isTwin) { total = Math.round(total * 1.35); notes.push('×1.35 توأم'); }
+        if (hasSigil('dismissal') && state.discardsUsedThisFight > 0) {
+          const mult = 1 + state.discardsUsedThisFight * 0.08;
+          total = Math.round(total * mult);
+          notes.push(`×${mult.toFixed(2)} طرد`);
+        }
+        if (hasSigil('third_eye') && ((state.attacksCountFight + 1) % 3 === 0)) {
+          total = Math.round(total * 1.5);
+          notes.push('×1.5 العين الثالثة');
+        }
+        if (enemy && enemy.weakSmallHands && isSmall) {
+          total = Math.round(total * 0.7);
+          notes.push('×0.70 لعنة');
+        }
+
+        return {
+          name, base, cardSum, total,
+          multNote: notes.join(' • '),
+          scoringIds: new Set(scoringCards.map(c => c.uid)),
+          legendary
+        };
+      }
+
+      // ===== VFX Helpers =====
+      function spawnFloating(targetEl, text, cls) {
+        const rect = targetEl.getBoundingClientRect();
+        const div = document.createElement('div');
+        div.className = `floating-num ${cls}`;
+        div.textContent = text;
+        div.style.left = `${rect.left + rect.width / 2}px`;
+        div.style.top = `${rect.top + rect.height / 3}px`;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 1100);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.statusToast.textContent = msg;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.statusToast.textContent = ''; }, 3200);
+      }
+
+      // ===== Rendering =====
+      function renderAll() {
+        const enemy = state.currentEnemy;
+        el.hudHp.textContent = `❤️ ${state.playerHp}/${state.playerMaxHp}`;
+        el.hudShield.style.display = state.wardActive ? 'inline-flex' : 'none';
+        el.hudGold.textContent = `🪙 ${state.gold}`;
+        el.hudStage.textContent = `🗺️ الطابق: ${Math.min(state.currentTier + (state.inBattle ? 0 : 1), 5)}/5`;
+
+        el.enemyAltar.classList.toggle('elite', enemy.tier === 'elite' || enemy.tier === 'boss');
+        el.enemyPortrait.innerHTML = enemy.svg;
+        el.enemyName.textContent = enemy.name;
+        el.enemyRole.textContent = enemy.role;
+        el.enemyRole.classList.toggle('elite-tag', enemy.tier === 'elite' || enemy.tier === 'boss');
+        el.enemyModifier.textContent = enemy.modText;
+        el.enemyHpText.textContent = `${Math.max(0, state.enemyHp)} / ${enemy.hp}`;
+        const pct = Math.max(0, Math.min(100, (state.enemyHp / enemy.hp) * 100));
+        el.enemyHpFill.style.width = `${pct}%`;
+        el.enemyHpTrail.style.width = `${pct}%`;
+        el.enemyCoin.textContent = state.enemyCoin;
+        el.enemyCoin.classList.toggle('danger', state.enemyCoin === 1);
+        el.enemyDmgBadge.textContent = `⚔️ ضربة الخصم: ${state.enemyAtkCurrent} ضرر`;
+
+        // Sigils
+        el.sigilCount.textContent = `${state.sigils.length} / 6`;
+        let sigilHtml = '';
+        for (let i = 0; i < 6; i++) {
+          const s = state.sigils[i];
+          sigilHtml += s
+            ? `<div class="sigil-slot filled" title="${s.desc}"><div class="s-icon">${s.icon}</div><div class="s-name">${s.name}</div><div class="s-desc">${s.desc}</div></div>`
+            : `<div class="sigil-slot"><span>ختم فارغ</span></div>`;
+        }
+        el.sigilSlots.innerHTML = sigilHtml;
+
+        // Active Skills
+        const flameReady = state.flameCharge >= 2 && state.inBattle && !state.busy;
+        el.skillFlame.classList.toggle('ready', flameReady);
+        el.skillFlame.disabled = !flameReady;
+        el.skillFlameBadge.textContent = state.flameCharge >= 2 ? 'جاهزة!' : `${state.flameCharge}/2`;
+
+        const redrawReady = !state.redrawUsed && state.inBattle && !state.busy;
+        el.skillRedraw.classList.toggle('ready', redrawReady);
+        el.skillRedraw.disabled = !redrawReady;
+        el.skillRedrawBadge.textContent = state.redrawUsed ? 'مستخدمة' : 'جاهزة';
+
+        const wardReady = !state.wardUsed && state.inBattle && !state.busy;
+        el.skillWard.classList.toggle('ready', wardReady);
+        el.skillWard.disabled = !wardReady;
+        el.skillWardBadge.textContent = state.wardActive ? 'مفعّل' : (state.wardUsed ? 'مستخدمة' : 'جاهزة');
+
+        // Evaluate hand
+        const selectedCards = state.hand.filter(c => state.selectedIds.has(c.uid));
+        const evalRes = evaluateHand(selectedCards, enemy);
+        el.evalHandName.textContent = evalRes.name;
+        el.evalHandName.classList.toggle('legendary', evalRes.legendary);
+        el.evalBreakdown.innerHTML = selectedCards.length === 0
+          ? 'اضغط على البطاقات لبناء أقوى تشكيلة هجومية.'
+          : `أساس <strong>${evalRes.base}</strong> + أوراق <strong>${evalRes.cardSum}</strong>${evalRes.multNote ? ` • <strong>${evalRes.multNote}</strong>` : ''}`;
+        el.evalDamage.textContent = `💥 الضرر: ${evalRes.total}`;
+
+        // Hand Cards
+        el.cardsRow.innerHTML = '';
+        for (const card of state.hand) {
+          const suitInfo = SUITS[card.suit];
+          const isSelected = state.selectedIds.has(card.uid);
+          const isScoring = evalRes.scoringIds.has(card.uid);
+          const isWeak = enemy.weakSuit === card.suit;
+          const shownVal = (isWeak ? Math.floor(card.value * 0.5) : card.value) + (card.rank >= 11 && hasSigil('crimson_crown') ? 6 : 0);
+
+          const cardEl = document.createElement('button');
+          cardEl.type = 'button';
+          cardEl.className = `card suit-${card.suit}${isSelected ? ' selected' : ''}${isScoring ? ' scoring' : ''}${isWeak ? ' weakened' : ''}${card.fresh ? ' enter-anim' : ''}`;
+          cardEl.innerHTML = `
+            <div class="card-corner"><span class="card-rank">${card.label}</span></div>
+            <span class="card-val-badge">+${shownVal}</span>
+            <div class="card-center">${suitInfo.svg}<span class="card-suit-label">${suitInfo.name}</span></div>
+            <div class="card-corner card-corner-bottom"><span class="card-rank">${card.label}</span></div>
+          `;
+          cardEl.addEventListener('click', () => toggleCard(card.uid));
+          el.cardsRow.appendChild(cardEl);
+          card.fresh = false;
+        }
+
+        el.deckCounter.textContent = `🃏 الرزمة: ${state.deck.length}`;
+        el.discardCounter.textContent = `• التبديلات: ${state.discardsLeft}`;
+        const selCount = selectedCards.length;
+        el.btnDiscard.textContent = `🔄 تبديل (${selCount})`;
+        el.btnDiscard.disabled = state.busy || !state.inBattle || selCount === 0 || state.discardsLeft <= 0;
+        el.btnAttack.disabled = state.busy || !state.inBattle || selCount === 0;
+        el.btnClearSel.disabled = selCount === 0;
+      }
+
+      // ===== Map UI =====
+      function openMap(canClose = false) {
+        el.btnCloseMap.style.display = canClose ? 'inline-flex' : 'none';
+        el.mapSubtitle.textContent = canClose
+          ? 'نظرة على مسارك الحالي — العودة للمعركة متاحة أدناه.'
+          : `الطابق ${state.currentTier + 1} من 5: اختر إحدى العُقد المتوهجة لمتابعة رحلتك!`;
+        renderMap();
+        openOverlay(el.mapOverlay);
+      }
+
+      function renderMap() {
+        let html = '';
+        state.map.forEach((tier, tIdx) => {
+          html += `<div class="map-tier"><div class="map-tier-label">${tier.label}</div><div class="map-nodes">`;
+          tier.nodes.forEach(node => {
+            const isVisited = state.visitedNodeIds.has(node.id);
+            const isAvailable = !state.inBattle && tIdx === state.currentTier;
+            const isCurrent = state.inBattle && node.id === state.activeNodeId;
+            let icon = '⚔️';
+            if (node.type === 'elite') icon = '💀';
+            if (node.type === 'boss') icon = '👑';
+            if (node.type === 'camp') icon = '🏕️';
+            if (node.type === 'shop') icon = '🏪';
+
+            const cls = [
+              'map-node',
+              node.type === 'boss' ? 'boss-node' : '',
+              node.type === 'elite' ? 'elite-node' : '',
+              isAvailable ? 'available' : '',
+              isVisited ? 'visited' : '',
+              isCurrent ? 'current-active' : ''
+            ].filter(Boolean).join(' ');
+
+            const status = isCurrent ? ' • الآن' : (isVisited ? ' • ✓' : '');
+            html += `
+              <button type="button" class="${cls}" data-node="${node.id}" data-tier="${tIdx}" ${isAvailable ? '' : 'disabled'}>
+                <span class="node-icon">${icon}</span>
+                <span class="node-title">${node.title}${status}</span>
+                <span class="node-sub">${node.sub}</span>
+              </button>
+            `;
+          });
+          html += `</div></div>`;
+          if (tIdx < state.map.length - 1) html += `<div class="map-connector">▼</div>`;
+        });
+        el.mapTiers.innerHTML = html;
+
+        el.mapTiers.querySelectorAll('.map-node.available').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tierIdx = Number(btn.getAttribute('data-tier'));
+            const nodeId = btn.getAttribute('data-node');
+            const node = state.map[tierIdx].nodes.find(n => n.id === nodeId);
+            selectMapNode(node);
+          });
+        });
+      }
+
+      function selectMapNode(node) {
+        closeOverlay(el.mapOverlay);
+        state.activeNodeId = node.id;
+        state.visitedNodeIds.add(node.id);
+        state.currentTier++;
+        ensureAudio();
+
+        if (node.type === 'camp') {
+          openOverlay(el.campOverlay);
+          return;
+        }
+        if (node.type === 'shop') {
+          openShop(0, true);
+          return;
+        }
+        startBattle(MONSTERS[node.monsterId]);
+      }
+
+      // ===== Battle Actions =====
+      function startBattle(enemy) {
+        state.inBattle = true;
+        state.currentEnemy = enemy;
+        state.enemyHp = enemy.hp;
+        state.enemyAtkCurrent = enemy.atk;
+        state.enemyCoin = enemy.coinMax;
+        state.discardsLeft = getMaxDiscards(enemy);
+        state.discardsUsedThisFight = 0;
+        state.attacksCountFight = 0;
+        state.spyCounter = 0;
+        state.fortUsedThisFight = false;
+        state.flameCharge = 0;
+        state.redrawUsed = false;
+        state.wardUsed = false;
+        state.wardActive = false;
+        state.deck = createDeck();
+        state.hand = [];
+        state.selectedIds.clear();
+        drawUpToHandSize(0);
+        showToast(`بدأت المواجهة ضد ${enemy.name}!`);
+        renderAll();
+      }
+
+      function toggleCard(uid) {
+        if (state.busy || !state.inBattle) return;
+        if (state.selectedIds.has(uid)) {
+          state.selectedIds.delete(uid); sfx.deselect();
+        } else {
+          if (state.selectedIds.size >= 5) { showToast('يمكنك اختيار 5 أوراق كحد أقصى.'); return; }
+          state.selectedIds.add(uid); sfx.select();
+        }
+        renderAll();
+      }
+
+      function handleDiscard() {
+        if (state.busy || !state.inBattle || state.discardsLeft <= 0 || state.selectedIds.size === 0) return;
+        const count = state.selectedIds.size;
+        state.hand = state.hand.filter(c => !state.selectedIds.has(c.uid));
+        state.selectedIds.clear();
+        state.discardsLeft--;
+        state.discardsUsedThisFight++;
+        sfx.discard();
+        drawUpToHandSize(count);
+        showToast(`تم تبديل ${count} أوراق.`);
+        renderAll();
+      }
+
+      async function handleEnemyVictory() {
+        sfx.win();
+        state.inBattle = false;
+        const bonus = hasSigil('golden_hoard') ? 5 : 0;
+        const totalGold = state.currentEnemy.goldReward + bonus;
+        state.gold += totalGold;
+        if (state.currentEnemy.id === 'demon' || state.currentTier >= state.map.length) {
+          showEndScreen(true);
+        } else {
+          openShop(totalGold, false);
+        }
+      }
+
+      async function handleAttack() {
+        if (state.busy || !state.inBattle || state.selectedIds.size === 0) return;
+        state.busy = true;
+        const enemy = state.currentEnemy;
+        const selectedCards = state.hand.filter(c => state.selectedIds.has(c.uid));
+        const res = evaluateHand(selectedCards, enemy);
+
+        state.enemyHp = Math.max(0, state.enemyHp - res.total);
+        state.hand = state.hand.filter(c => !state.selectedIds.has(c.uid));
+        state.selectedIds.clear();
+        state.attacksCountFight++;
+        if (state.flameCharge < 2) state.flameCharge++;
+
+        sfx.attack(res.total);
+        el.enemyAltar.classList.remove('hit');
+        void el.enemyAltar.offsetWidth;
+        el.enemyAltar.classList.add('hit');
+        spawnFloating(el.enemyAltar, `-${res.total}`, 'enemy-dmg');
+        showToast(`${res.name}! وجّهت ${res.total} ضرر.`);
+        renderAll();
+
+        await wait(440);
+
+        if (state.enemyHp <= 0) {
+          await handleEnemyVictory();
+          state.busy = false;
+          return;
+        }
+
+        state.enemyCoin--;
+        if (state.enemyCoin <= 0) {
+          await wait(220);
+          let incoming = state.enemyAtkCurrent;
+          if (state.wardActive) {
+            incoming = Math.ceil(incoming * 0.5);
+            state.wardActive = false;
+            showToast(`🛡️ حاجز الدم امتص نصف الضربة (${incoming} ضرر)!`);
+          } else if (hasSigil('fortification') && !state.fortUsedThisFight) {
+            incoming = Math.ceil(incoming * 0.5);
+            state.fortUsedThisFight = true;
+            showToast(`🛡️ الدرع المقدّس خفّض الضربة إلى ${incoming}!`);
+          }
+
+          state.playerHp = Math.max(0, state.playerHp - incoming);
+          if (enemy.stealGold > 0 && state.gold > 0) {
+            const stolen = Math.min(state.gold, enemy.stealGold);
+            state.gold -= stolen;
+            showToast(`سرق ${enemy.name} منك ${stolen} ذهب!`);
+          }
+          if (enemy.venomEscalation > 0) {
+            state.enemyAtkCurrent += enemy.venomEscalation;
+          }
+
+          sfx.enemyHit();
+          el.tableFrame.classList.remove('shake');
+          void el.tableFrame.offsetWidth;
+          el.tableFrame.classList.add('shake');
+          spawnFloating(el.hudHp, `-${incoming}`, 'player-dmg');
+
+          if (hasSigil('meditation') && state.playerHp > 0) {
+            const heal = Math.round(incoming * 0.35);
+            state.playerHp = Math.min(state.playerMaxHp, state.playerHp + heal);
+            setTimeout(() => spawnFloating(el.hudHp, `+${heal}`, 'heal'), 260);
+          }
+
+          state.enemyCoin = enemy.coinMax;
+          renderAll();
+
+          if (state.playerHp <= 0) {
+            sfx.lose();
+            state.inBattle = false;
+            showEndScreen(false);
+            state.busy = false;
+            return;
+          }
+        }
+
+        drawUpToHandSize(0);
+        state.busy = false;
+        renderAll();
+      }
+
+      // ===== Active Skills =====
+      async function useFlameSkill() {
+        if (state.busy || !state.inBattle || state.flameCharge < 2) return;
+        state.busy = true;
+        state.flameCharge = 0;
+        const dmg = 45;
+        state.enemyHp = Math.max(0, state.enemyHp - dmg);
+        sfx.skill();
+        el.enemyAltar.classList.remove('hit');
+        void el.enemyAltar.offsetWidth;
+        el.enemyAltar.classList.add('hit');
+        spawnFloating(el.enemyAltar, `🔥 -${dmg}`, 'skill-dmg');
+        showToast('🔥 ضربة اللهب أصابت الخصم بـ 45 ضرر مباشر!');
+        renderAll();
+        await wait(380);
+        if (state.enemyHp <= 0) await handleEnemyVictory();
+        state.busy = false;
+        renderAll();
+      }
+
+      function useRedrawSkill() {
+        if (state.busy || !state.inBattle || state.redrawUsed) return;
+        state.redrawUsed = true;
+        state.hand = [];
+        state.selectedIds.clear();
+        sfx.discard();
+        drawUpToHandSize(0);
+        showToast('✨ أعدت سحب كامل يدك مجاناً!');
+        renderAll();
+      }
+
+      function useWardSkill() {
+        if (state.busy || !state.inBattle || state.wardUsed) return;
+        state.wardUsed = true;
+        state.wardActive = true;
+        sfx.skill();
+        showToast('🛡️ فعّلت حاجز الدم! الضربة القادمة ستكون بنصف القوة.');
+        renderAll();
+      }
+
+      // ===== Shop & Camp =====
+      function rollShopOffers() {
+        const available = SIGILS_POOL.filter(s => !hasSigil(s.id));
+        shuffle(available);
+        state.shopOffers = available.slice(0, 3);
+      }
+
+      function openShop(reward, isStandaloneNode) {
+        rollShopOffers();
+        el.shopSubtitle.textContent = isStandaloneNode
+          ? 'وصلت إلى مذبح الأختام! استعد جيداً قبل المواجهات القادمة.'
+          : `انتصرت على ${state.currentEnemy.name} وربحت +${reward} ذهب!`;
+        renderShop();
+        openOverlay(el.shopOverlay);
+      }
+
+      function renderShop() {
+        el.shopGoldChip.textContent = `🪙 الذهب المتاح: ${state.gold}`;
+        el.btnBuyHeal.disabled = state.gold < 6 || state.playerHp >= state.playerMaxHp;
+        el.btnRerollShop.disabled = state.gold < 3;
+        el.shopGrid.innerHTML = state.shopOffers.map(s => {
+          const canBuy = state.gold >= s.cost && state.sigils.length < 6 && !hasSigil(s.id);
+          const owned = hasSigil(s.id);
+          return `
+            <div class="shop-item">
+              <div>
+                <h3><span>${s.icon}</span> ${s.name}</h3>
+                <p>${s.desc}</p>
+              </div>
+              <button class="btn-gold" data-buy="${s.id}" ${canBuy ? '' : 'disabled'}>
+                ${owned ? 'تم الشراء ✓' : `شراء — ${s.cost} ذهب`}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        el.shopGrid.querySelectorAll('[data-buy]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-buy');
+            const sigil = state.shopOffers.find(x => x.id === id);
+            if (!sigil || state.gold < sigil.cost || hasSigil(id) || state.sigils.length >= 6) return;
+            state.gold -= sigil.cost;
+            state.sigils.push(sigil);
+            if (sigil.id === 'iron_skin') {
+              state.playerMaxHp += 25;
+              state.playerHp += 25;
+            }
+            sfx.coin();
+            renderShop();
+            renderAll();
+          });
+        });
+      }
+
+      function showEndScreen(victory) {
+        if (victory) {
+          el.endTitle.textContent = '🏆 انتصار أسطوري!';
+          el.endMessage.textContent = `قهرت سيد العفريت وأنهيت الرحلة بـ ${state.playerHp} صحة متبقية و ${state.sigils.length} أختام مفعّلة!`;
+        } else {
+          el.endTitle.textContent = '💀 سقطت في الظلام';
+          el.endMessage.textContent = `واجهت ${state.currentEnemy.name} في الطابق ${state.currentTier}. جرّب مساراً جديداً وأختاماً أقوى!`;
+        }
+        openOverlay(el.endOverlay);
+      }
+
+      function resetGame() {
+        state.playerHp = 100;
+        state.playerMaxHp = 100;
+        state.gold = 0;
+        state.sigils = [];
+        state.map = createJourneyMap();
+        state.currentTier = 0;
+        state.activeNodeId = null;
+        state.visitedNodeIds = new Set();
+        state.inBattle = false;
+        state.busy = false;
+        state.sortMode = null;
+        closeOverlay(el.titleOverlay);
+        closeOverlay(el.shopOverlay);
+        closeOverlay(el.campOverlay);
+        closeOverlay(el.endOverlay);
+        openMap(false);
+      }
+
+      function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+      // ===== Event Bindings =====
+      el.btnStartGame.addEventListener('click', () => { ensureAudio(); resetGame(); });
+      el.btnPlayAgain.addEventListener('click', () => { ensureAudio(); resetGame(); });
+      el.btnRestart.addEventListener('click', () => { ensureAudio(); resetGame(); });
+      el.btnMap.addEventListener('click', () => openMap(state.inBattle));
+      el.btnCloseMap.addEventListener('click', () => closeOverlay(el.mapOverlay));
+      el.btnRules.addEventListener('click', () => openOverlay(el.rulesOverlay));
+      el.btnCloseRules.addEventListener('click', () => closeOverlay(el.rulesOverlay));
+      el.rulesOverlay.addEventListener('click', e => { if (e.target === el.rulesOverlay) closeOverlay(el.rulesOverlay); });
+      el.btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        el.btnSound.textContent = soundEnabled ? '🔊 الصوت' : '🔇 كتم';
+      });
+
+      el.btnDiscard.addEventListener('click', handleDiscard);
+      el.btnAttack.addEventListener('click', handleAttack);
+      el.btnSortRank.addEventListener('click', () => { applySort('rank'); renderAll(); });
+      el.btnSortSuit.addEventListener('click', () => { applySort('suit'); renderAll(); });
+      el.btnClearSel.addEventListener('click', () => { state.selectedIds.clear(); sfx.deselect(); renderAll(); });
+
+      el.skillFlame.addEventListener('click', useFlameSkill);
+      el.skillRedraw.addEventListener('click', useRedrawSkill);
+      el.skillWard.addEventListener('click', useWardSkill);
+
+      el.btnBuyHeal.addEventListener('click', () => {
+        if (state.gold < 6 || state.playerHp >= state.playerMaxHp) return;
+        state.gold -= 6;
+        state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 35);
+        sfx.coin();
+        renderShop();
+        renderAll();
+      });
+
+      el.btnRerollShop.addEventListener('click', () => {
+        if (state.gold < 3) return;
+        state.gold -= 3;
+        rollShopOffers();
+        sfx.discard();
+        renderShop();
+      });
+
+      el.btnNextFromShop.addEventListener('click', () => {
+        closeOverlay(el.shopOverlay);
+        openMap(false);
+      });
+
+      el.btnCampHeal.addEventListener('click', () => {
+        state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 45);
+        sfx.coin(); closeOverlay(el.campOverlay); openMap(false);
+      });
+      el.btnCampMaxHp.addEventListener('click', () => {
+        state.playerMaxHp += 18;
+        state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 18);
+        sfx.coin(); closeOverlay(el.campOverlay); openMap(false);
+      });
+      el.btnCampGold.addEventListener('click', () => {
+        state.gold += 10;
+        sfx.coin(); closeOverlay(el.campOverlay); openMap(false);
+      });
+
+      // Initialize visual preview behind title
+      state.map = createJourneyMap();
+      startBattle(MONSTERS.ash);
+      state.inBattle = false;
+      renderAll();
+    })();
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

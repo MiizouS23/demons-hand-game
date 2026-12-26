@@ -1,0 +1,21 @@
+{
+  "name": "يد العفريت — لعبة الورق الفانتازيا",
+  "short_name": "يد العفريت",
+  "description": "لعبة ورق روغلايك فانتازيا باللغة العربية مستوحاة من The Demon's Hand.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f0b09",
+  "theme_color": "#1a120d",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
